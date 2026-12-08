@@ -42,9 +42,17 @@ Answer every question below with a number, a table or a short quote from the dat
 
 ## 6. A 50-message read for label quality
 
-- Draw 50 training messages at random with a fixed seed (record the seed). Two members each mark every message as agree, disagree or unsure with its label, using `client/queues.md` and the map.
-- What share do you disagree with? Where do the disagreements cluster?
-- If some labels are wrong, what is the most accuracy any model could honestly show, and what does that tell you about a vendor quoting a single accuracy figure?
+Seed 42, drawn with `random.Random(42).sample()` over the Banking77 training rows (`data/audit_sample_50.csv`). Dhairya Joshi and Paddhati Nirwan each independently marked all 50 messages agree, disagree or unsure against `client/queues.md`, without seeing each other's answers first; combined in `data/audit_read_50.csv`.
+
+- Dhairya: 44 agree, 4 unsure, 2 disagree (12% not fully agreed).
+- Paddhati: 45 agree, 1 unsure, 4 disagree (10% not fully agreed).
+- Agreement between the two readers directly: 47 of 50 (94%).
+- Flagged by both readers independently (the strongest signal): 5 of 50 (10%) — S10, S15, S26, S43, S47.
+- Flagged by only one reader: 1 of 50 (2%) — S42.
+
+**Where it clusters:** three of the five both-flagged messages (S10, S26, S47) share the same pattern — a message about topping up a card is mapped to CARDS via the `apple_pay_or_google_pay` intent, when the actual request is about adding money, not the payment method. Both readers independently converged on this same cluster without seeing each other's notes first, which makes it a stronger finding than an isolated disagreement. A second, smaller pattern (S15, S43) is payment-dispute wording that is ambiguous between FRAUD/CHARGES or TRANSFERS/CARDS; on S43 the two readers did not even agree on which alternate queue was correct, underlining how genuinely ambiguous that wording is.
+
+**What this means for any accuracy number:** with 10% of labels independently contested by two readers using the bank's own queue definitions, no model can honestly be expected to exceed roughly 88-90% accuracy against this label set. A model scoring higher is either matching the same label noise or being tested on an easier slice. This bears directly on the client's second claim: a vendor's 93% figure is not obviously impossible, but it should be treated with suspicion rather than taken as a ceiling to beat.
 
 ## 7. What the data lacks for an Indian bank
 
