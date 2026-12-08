@@ -1,0 +1,15 @@
+{
+  "tau": {
+    "FRAUD": 0.36,
+    "CARDS": 0.36,
+    "CHARGES": 0.36,
+    "TRANSFERS": 0.34,
+    "TOPUPS": 0.36,
+    "ACCOUNT": 0.21,
+    "CASH": 0.3
+  },
+  "phi_route": 0.3,
+  "phi_human": 0.1,
+  "chosen_on": "validation",
+  "seed": 42
+}
