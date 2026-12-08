@@ -1,4 +1,3 @@
-Column1,Column2,Column3,Column4,Column5,Column6,Column7
 id,text,queue,judgment_dhairya,note_dhairya,judgment_paddhathi,note_paddhathi
 S01,Can you tell me the cost of a transfer?,CHARGES,agree,,Agree,
 S02,I think something went wrong with my exchange between Russian Ruble and UK pounds. I was overcharged during the swap.,CHARGES,agree,,Agree,
@@ -42,7 +41,7 @@ S39,What is the appropriate age for my child to be able to open an account?,ACCO
 S40,My card payment wasn't accepted.,CARDS,agree,,Agree,
 S41,Why are my transfers being declined? It normally works but now it's declining my card. I've tried it a few times but it's still not working.,TRANSFERS,agree,,Agree,
 S42,Who gets support?,ACCOUNT,unsure,"""Who gets support?"" is too vague to place confidently",Agree,
-S43,How can I use my credit card to transfer money?,TOPUPS,disagree,Card payment queries should be handled under CARDS not TOPUPS,Disagree,It’s a Tansfer category problem.
+S43,How can I use my credit card to transfer money?,TOPUPS,disagree,Card payment queries should be handled under CARDS not TOPUPS,Disagree,It's a Transfer category problem.
 S44,Is the 1 pound charge going to be reimbursed on my card?,CHARGES,agree,,Agree,
 S45,"The transfer keeps rejected, I tried to transfer some money to friends but it keeps getting rejected for some reason, Would you please check the issue?",TRANSFERS,agree,,Agree,
 S46,I didn't withdraw the amount of cash that is showing up in the app.,FRAUD,agree,,Agree,
