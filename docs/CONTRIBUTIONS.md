@@ -27,17 +27,17 @@ Team of three: there is no Product and Field Owner. The PRD goes to the Data Own
 
 Copy one block per member. Each member fills and commits their own block.
 
-### <Name> (<GitHub handle>)
+### Dhairya Joshi (dhairya244)
 
 | Field | Entry |
 |---|---|
-| Role | |
-| Files I own | |
-| Pull requests I authored | <#n, #n> |
-| Pull requests I reviewed | <#n, #n> |
-| Decisions I own | <DEC-00n, DEC-00n> |
-| The one number I will defend, and its file | |
-| My chapter in the main video (start time) | |
+| Role | Neural Model Owner |
+| Files I own | `src/neural.py`, the loss log and training/validation curve |
+| Pull requests I authored | TBD, update once this PR is merged |
+| Pull requests I reviewed | None yet |
+| Decisions I own | None yet, will log the stopping-rule and model-choice decision in `docs/DECISIONS.md` once the neural model is trained (Stage 3) |
+| The one number I will defend, and its file | TBD, expected to be the neural model's validation result at its chosen threshold, `results/val/neural.json` (not yet run) |
+| My chapter in the main video (start time) | TBD, video not yet recorded |
 
 ### <Name> (<GitHub handle>)
 
