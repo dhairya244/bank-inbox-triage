@@ -1,42 +1,26 @@
-TEMPLATE: delete this line when you fill this file.
-
 # Decision log
 
-Write each decision on the day you take it, with the numbers that decided it. Each entry follows PROVE, the framework to do from the brief (our construction): which split the numbers came from, what the reference was, the one change, where it was verified, and what you decided. An entry without numbers is an opinion, and the strict PM will say so.
-
-Rules:
-
-1. One entry per decision, numbered DEC-001, DEC-002 and so on. Never edit an old entry; new evidence opens a new entry that refers back to it.
-2. Every number names the file the client's scorer wrote it to.
-3. The owner writes the entry and a teammate reviews it in the same pull request.
-4. List at least three alternatives for the operating point decision, each with its number (requirement R4).
+Entries record the validation evidence, alternatives, and conditions that would change a decision. Metrics below come from the client scorer. Frozen-test results are not used to choose thresholds.
 
 ## Index
 
-| ID | Date | Decision in one line | Owner | Reviewed by |
+| ID | Date | Decision | Owner | Reviewed by |
 |---|---|---|---|---|
-| DEC-000 | Example | Cap message length at 64 tokens | Example | Example |
+| DEC-001 | 2026-12-08 | Use queue-specific thresholds for the TF-IDF baseline | Rakesh | Pending teammate review |
 
-## Entry format
+## DEC-001 - Use queue-specific thresholds for the TF-IDF baseline
 
-### DEC-000 Cap message length at 64 tokens (EXAMPLE: the decision and its numbers are invented and unrelated to your client terms)
+- **Date and owner:** 8 Dec 2026, Rakesh (Baseline and Operating-Point Owner). **Reviewed by:** Pending teammate review in the pull request.
+- **P, Partition:** Validation split `data/splits/val.csv`, 2,095 messages. The baseline pipeline is committed at `4fd42f5`, and the scorer report records that commit. The validation split remains untracked in this branch, so its commit history is not available. Treat the decision as provisional until the split is committed and the baseline is rescored against that tracked split.
+- **R, Reference first:** A shared threshold of 0.36 for every queue, with `phi_route=0.30` and `phi_human=0.10`, scored 1,561 messages auto-routed (74.5%), 39 misroutes (2.5%), 0/160 fraud messages sent to the wrong queue, 8/100 out-of-scope messages auto-routed, and Rs 3,803.34 per 1,000. All five client terms passed (`results/val/baseline_uniform_036.json`).
+- **O, One change:** Keep the fraud and human thresholds at 0.30 and 0.10, and set separate queue thresholds from `config/baseline.json`: FRAUD 0.36, CARDS 0.36, CHARGES 0.36, TRANSFERS 0.34, TOPUPS 0.36, ACCOUNT 0.21, CASH 0.30. The scorer reports 1,604 messages auto-routed (76.6%), 40 misroutes (2.5%), 0/160 fraud messages sent to the wrong queue, 8/100 out-of-scope messages auto-routed, and Rs 3,576.13 per 1,000. All five terms pass (`results/val/baseline.json`). This lowers validation cost by Rs 227.21 per 1,000 versus the shared 0.36 threshold while auto-routing 43 more messages.
+- **V, Verified outside the tuning split:** Not yet checked on field sample A or B. No out-of-sample claim is made here.
+- **Alternatives considered, scored on the same validation split:**
 
-- **Date and owner:** <day>, <name>. **Reviewed by:** <name>, in pull request <#n>.
-- **P, Partition:** numbers from validation split v1, `data/splits/val.csv`, unchanged since commit <hash>.
-- **R, Reference first:** no cap: 2.4 seconds per epoch, validation loss 0.61 (`results/val/nocap.json`).
-- **O, One change:** cap at 64 tokens: 1.6 seconds per epoch, validation loss 0.61 (`results/val/cap64.json`).
-- **V, Verified where we did not tune:** field sample A: no change in the share of messages auto-routed.
-- **Alternatives eliminated:** cap at 16 tokens (validation loss 0.70, cuts the end off 9% of messages); cap at 128 tokens (2.3 seconds per epoch, no gain over 64).
-- **E, Explain and record:** cap at 64 tokens. It saves a third of the training time and loses nothing we can measure. We revisit it if the bank's own messages turn out longer than the training data.
-- **What would change this decision:** <the result that would reopen it>.
-
-### DEC-001 <your first decision>
-
-- **Date and owner:**
-- **P, Partition:**
-- **R, Reference first:**
-- **O, One change:**
-- **V, Verified where we did not tune:**
-- **Alternatives eliminated:**
-- **E, Explain and record:**
-- **What would change this decision:**
+  | Option | Validation result | Decision |
+  |---|---|---|
+  | Shared threshold 0.30 | 1,711 auto-routed (81.7%); 87/1,711 misroutes (5.1%); 0/160 fraud missed; 19/100 out-of-scope routed; Rs 3,860.62 per 1,000. Fails the out-of-scope and misroute terms. (`results/val/baseline_uniform_030.json`) | Eliminate |
+  | Shared threshold 0.36 | 1,561 auto-routed (74.5%); 39/1,561 misroutes (2.5%); 0/160 fraud missed; 8/100 out-of-scope routed; Rs 3,803.34 per 1,000. Passes all terms. (`results/val/baseline_uniform_036.json`) | Keep as reference; choose queue-specific thresholds for lower cost |
+  | Shared threshold 0.40 | 1,435 auto-routed (68.5%); 22/1,435 misroutes (1.5%); 0/160 fraud missed; 5/100 out-of-scope routed; Rs 4,200.48 per 1,000. Fails the 70% automation term. (`results/val/baseline_uniform_040.json`) | Eliminate |
+- **E, Decision:** Use the queue-specific settings in `config/baseline.json` for the baseline. They pass every client term on validation and give a lower validation cost than the passing shared-threshold reference. The selected misroute rate is close to the 2.5% internal sweep target, so preserve that margin when making later changes.
+- **What would change this decision:** Reconsider if scoring on the committed validation split or field samples fails any client term, or if a reproducible alternative passes all terms with lower validation cost. Do not use the frozen test to tune thresholds.
