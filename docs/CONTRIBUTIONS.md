@@ -37,17 +37,17 @@ Copy one block per member. Each member fills and commits their own block.
 | The one number I will defend, and its file | TBD, expected to be the neural model's validation result at its chosen threshold, `results/val/neural.json` (not yet run) |
 | My chapter in the main video (start time) | TBD, video not yet recorded |
 
-### <Name> (<GitHub handle>)
+### Vidit Sharma (vidittsharmaa)
 
 | Field | Entry |
 |---|---|
-| Role | |
-| Files I own | |
-| Pull requests I authored | |
-| Pull requests I reviewed | |
-| Decisions I own | |
-| The one number I will defend, and its file | |
-| My chapter in the main video (start time) | |
+| Role | Product and Field Owner |
+| Files I own | [Product requirements](PRD.md), `src/predict.py`, field sample B scoring, and the cost chart |
+| Pull requests I authored | PRD and contribution entry on `vidit/prd`; PR number pending |
+| Pull requests I reviewed | Pending confirmation |
+| Decisions I own | Define the acceptance targets and human handoff guardrails, and recommend whether to ship based on routing safety and cost. Final recommendation depends on field and frozen-test evidence. |
+| The one number I will defend, and its file | Rs 3,576.13 per 1,000 messages for the TF-IDF baseline on validation, from [the client scorer report](../results/val/baseline.json) |
+| My chapter in the main video (start time) | Product framing, field evidence, and the ship decision; start time pending |
 
 ### <Name> (<GitHub handle>)
 
