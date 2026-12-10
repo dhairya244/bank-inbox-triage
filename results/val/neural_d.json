@@ -1,0 +1,22 @@
+{
+  "gold": "/Users/dhairyajoshi/Public/iitgn assignments/build week3/C2_W10_Build3_Kit/repo-starter/data/splits/val.csv",
+  "pred": "/Users/dhairyajoshi/Public/iitgn assignments/build week3/C2_W10_Build3_Kit/repo-starter/results/val/neural_d.csv",
+  "commit": "c76495f",
+  "n": 2095,
+  "auto": 1719,
+  "mis": 37,
+  "fraud": 160,
+  "fraud_missed": 2,
+  "oos": 100,
+  "oos_auto": 9,
+  "humans": 376,
+  "cost": 4769.45,
+  "terms": {
+    "Fraud messages auto-routed to a wrong queue": true,
+    "Out-of-scope messages auto-routed": true,
+    "Misroutes among auto-routed messages": true,
+    "Messages auto-routed": true,
+    "Cost per 1,000 messages": true
+  },
+  "all_terms_pass": true
+}

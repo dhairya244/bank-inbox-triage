@@ -1,0 +1,104 @@
+{
+  "model": "D",
+  "best_epoch": 25,
+  "best_val_loss": 0.5598232527424518,
+  "train_file": "data/splits/train.csv",
+  "val_file": "data/splits/val.csv",
+  "chosen_alternative": "3",
+  "thresholds": {
+    "FRAUD": 0.9,
+    "CARDS": 0.97,
+    "CHARGES": 0.95,
+    "TRANSFERS": 0.75,
+    "TOPUPS": 0.55,
+    "ACCOUNT": 0.95,
+    "CASH": 0.95
+  },
+  "fraud_guard": null,
+  "alternatives": {
+    "1": {
+      "label": "no cut-off (auto-route everything)",
+      "thresholds": 0.0,
+      "fraud_guard": null,
+      "terms_failed": 4,
+      "metrics": {
+        "n": 2095,
+        "auto": 2095,
+        "mis": 221,
+        "fraud": 160,
+        "fraud_missed": 19,
+        "oos": 100,
+        "oos_auto": 100,
+        "humans": 0,
+        "cost": 22357.99522673031
+      }
+    },
+    "2": {
+      "label": "one global cut-off 0.97",
+      "thresholds": 0.97,
+      "fraud_guard": null,
+      "terms_failed": 0,
+      "metrics": {
+        "n": 2095,
+        "auto": 1558,
+        "mis": 15,
+        "fraud": 160,
+        "fraud_missed": 2,
+        "oos": 100,
+        "oos_auto": 4,
+        "humans": 537,
+        "cost": 5271.599045346062
+      }
+    },
+    "3": {
+      "label": "per-queue cut-offs",
+      "thresholds": {
+        "FRAUD": 0.9,
+        "CARDS": 0.97,
+        "CHARGES": 0.95,
+        "TRANSFERS": 0.75,
+        "TOPUPS": 0.55,
+        "ACCOUNT": 0.95,
+        "CASH": 0.95
+      },
+      "fraud_guard": null,
+      "terms_failed": 0,
+      "metrics": {
+        "n": 2095,
+        "auto": 1719,
+        "mis": 37,
+        "fraud": 160,
+        "fraud_missed": 2,
+        "oos": 100,
+        "oos_auto": 9,
+        "humans": 376,
+        "cost": 4769.45107398568
+      }
+    },
+    "4": {
+      "label": "per-queue cut-offs + fraud guard None",
+      "thresholds": {
+        "FRAUD": 0.9,
+        "CARDS": 0.97,
+        "CHARGES": 0.95,
+        "TRANSFERS": 0.75,
+        "TOPUPS": 0.55,
+        "ACCOUNT": 0.95,
+        "CASH": 0.95
+      },
+      "fraud_guard": null,
+      "terms_failed": 0,
+      "metrics": {
+        "n": 2095,
+        "auto": 1719,
+        "mis": 37,
+        "fraud": 160,
+        "fraud_missed": 2,
+        "oos": 100,
+        "oos_auto": 9,
+        "humans": 376,
+        "cost": 4769.45107398568
+      }
+    }
+  }
+}
