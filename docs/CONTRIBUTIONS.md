@@ -30,12 +30,12 @@ Copy one block per member. Each member fills and commits their own block.
 | Field | Entry |
 |---|---|
 | Role | Neural Model Owner |
-| Files I own | `src/neural.py`, the loss log and training/validation curve |
-| Pull requests I authored | TBD, update once this PR is merged |
-| Pull requests I reviewed | None yet |
-| Decisions I own | None yet, will log the stopping-rule and model-choice decision in `docs/DECISIONS.md` once the neural model is trained (Stage 3) |
-| The one number I will defend, and its file | TBD, expected to be the neural model's validation result at its chosen threshold, `results/val/neural.json` (not yet run) |
-| My chapter in the main video (start time) | TBD, video not yet recorded |
+| Files I own | `src/neural.py` (tokeniser, vocabulary, 100-message overfit check), `src/neural.ipynb` (every neural model, loss curves, stopping rule, final model), `models/final_model.pt`, `models/word2vec.joblib`, `results/compare/` loss curves; co-author of `docs/DATA_AUDIT.md` section 6 |
+| Pull requests I authored | #1 (my contributions block), #3 (remove the template line), #5 (remove the misplaced Paddhati/ folder), #10 (data audit section 6 and `audit_read_50.csv`), #11 (tokeniser, overfit check and first neural models) |
+| Pull requests I reviewed | #8 (keyword router) and #9 (TF-IDF baseline and threshold sweep), both merged by me |
+| Decisions I own | DEC-002 (neural model choice, stopping rule and operating point), DEC-003 (the one change from the error sheet), DEC-005 (change requests on the queue map) |
+| The one number I will defend, and its file | Rs 4,485.21 per 1,000 on the frozen test, all five terms passed (`results/final/neural.json`); Rs 2,210.98 on validation at `tau=0.97`, `phi_route=0.8` |
+| My chapter in the main video (start time) | Chapter 4, the neural model (start time to be added once `video/main.mp4` is joined) |
 
 ### Vidit Sharma (vidittsharmaa)
 
