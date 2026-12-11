@@ -2,7 +2,7 @@
 
 | Owner | Reviewed by | Version and date | Pull request |
 |---|---|---|---|
-| Vidit Sharma (Product and Field Owner) | Rakesh Kumar Reddy (review pending) | v1, 10 Dec 2026 | Pending |
+| Vidit Sharma (Product and Field Owner) | Rakesh Kumar Reddy (review pending) | v1.1, 12 Dec 2026 (alternatives and field sample B updated with results) | Pending |
 
 ## T: Task. The problem in the client's money
 
@@ -37,7 +37,7 @@ flowchart LR
 
 - Banking77 supplies 10,003 training-source messages across 77 intents, mapped to seven queues. CLINC150 supplies the out-of-scope examples and field sample A (360 banking and card messages).
 - The [data audit](DATA_AUDIT.md) found that both readers flagged 5 of 50 labels, including top-ups mapped to CARDS. Coverage of Indian usage such as UPI, rupee amounts, KYC and Hinglish remains an open question.
-- Field sample B will use 40 de-identified messages from people outside the team. Two teammates label each independently, report raw agreement and Cohen's kappa before resolving disputes, and score the adjudicated labels separately. Tune on validation only.
+- Field sample B has 30 de-identified messages from people outside the team (target was 40). Two teammates labelled each independently: raw agreement 24/30 (80%), Cohen's kappa 0.75 (`accept.py agree`). The adjudicated labels are scored separately from the frozen test. Tune on validation only.
 
 ## Scope and non-goals
 
@@ -58,13 +58,14 @@ Use [the unchanged scorer](../client/accept.py). On the current validation split
 
 Cost is 1,000 × (Rs 40 × misroutes + Rs 12 × handoffs + Rs 2,000 × fraud misses) divided by all messages. Evidence goes in [validation](../results/val/) and, at the freeze, in `results/final/`.
 
-## A: Alternatives. Compared on validation, 10 Dec 2026
+## A: Alternatives. Compared on validation, updated 12 Dec 2026
 
 | Option | Evidence for | Deciding drawback | Cost per 1,000 and decision |
 |---|---|---|---|
 | [Keyword router](../results/val/keyword.json) | 2/100 out-of-scope auto-routes | 55/160 fraud sent to the wrong queue | Rs 62,705.49. Keep as the reference only. |
-| [TF-IDF + logistic regression](../results/val/baseline.json) | 0/160 fraud misses and 8/100 out-of-scope auto-routes | 40/1,604 misroutes (2.49%) | Rs 3,576.13. Preferred candidate on current evidence. |
-| [PyTorch model A](../results/val/neural_a.json) | 0/160 fraud misses and 34/1,681 misroutes (2.02%) | 10/100 out-of-scope auto-routes, above the proposed margin | Rs 3,020.53. Lower-cost challenger pending field evidence. |
+| [TF-IDF + logistic regression](../results/val/baseline.json) | 0/160 fraud misses and 8/100 out-of-scope auto-routes | 40/1,604 misroutes (2.49%) | Rs 3,576.13. Passes every term; kept as the fallback. |
+| [PyTorch model A](../results/val/neural_a.json), 77 classes | 0/160 fraud misses and 34/1,681 misroutes (2.02%) | 10/100 out-of-scope auto-routes, above the proposed margin | Rs 3,020.53. Superseded. |
+| PyTorch Word2Vec + BiLSTM, 78 classes ([DEC-002](DECISIONS.md)) | 0/160 fraud misses, 4/100 out-of-scope auto-routes, 1.2% misroutes, 84.9% auto-routed | Fails field sample A (Rs 29,411) on unfamiliar wording | Rs 2,210.98. **Chosen.** Frozen test: all five terms pass, Rs 4,485.21 ([final](../results/final/neural.json)). |
 
 ## G: Guardrails. When the system hands over
 

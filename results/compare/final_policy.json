@@ -1,0 +1,9 @@
+{
+  "model": "w2v_lstm",
+  "policy": {
+    "tau": 0.97,
+    "phi_human": null,
+    "phi_route": 0.8
+  },
+  "chosen_on": "data/splits/val.csv"
+}

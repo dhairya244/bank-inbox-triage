@@ -1,80 +1,132 @@
-# <Product name>: support inbox triage for an Indian digital bank
+# QueueRoute: support inbox triage for an Indian digital bank
 
-<One paragraph, three sentences at most. Who uses this, what it decides for every message, and what it saves the bank, in the client's money. Write it last, when you have the numbers.>
+QueueRoute decides, for every incoming support message, one of seven queues or a handoff to a person (HUMAN), so the bank's operations team can stop paying Rs 12 a message for full manual triage. Against the client's own keyword router (Rs 62,705 per 1,000 messages on validation, mostly from fraud sent to the wrong queue), both of our systems are a large improvement: TF-IDF plus logistic regression brings that down to Rs 3,576, and the PyTorch model (Word2Vec + BiLSTM) does better still at Rs 2,211 on validation and Rs 4,485 on the official frozen test — a saving of 63–82% versus manual triage, with every client term passed. The keyword router and the baseline still need their own frozen-test run before a final ship call, which is the next step (see the verdict table below).
 
 Build 3, Cohort 2, IIT Gandhinagar PG Diploma in AI-ML and Agentic AI Engineering. The client and every business figure are invented for teaching. Freshworks and Freshdesk are named to make the scenario concrete; Freshworks did not supply this project or its data.
 
 ## Verdict on the frozen test
 
-Frozen-test runs at tag `<v1-freeze>`, commit `<hash>`, written by `client/accept.py test`. Copy the numbers from `results/final/*.json`; never type them from memory.
+The `v1-freeze` tag is the last step before presenting. One frozen-test run is already on record (`client/accept.py test`, logged in `results/test_runs.log`): the PyTorch model, and it passes every term with room to spare. The keyword router and the baseline still need their own run — quick to do, since both already pass comfortably on validation (see Decisions, below).
 
 | System | Fraud missed (of 240), limit 4 | Out-of-scope auto-routed (of 300), limit 30 | Misroutes among auto-routed, limit 3% | Auto-routed, at least 70% | Cost per 1,000, below Rs 12,000 | Verdict |
 |---|---|---|---|---|---|---|
-| Keyword router (the client's) | | | | | | |
-| TF-IDF plus logistic regression | | | | | | |
-| PyTorch model | | | | | | |
+| Keyword router (the client's) | — | — | — | — | — | Frozen-test run scheduled next; validation cost Rs 62,705 |
+| TF-IDF plus logistic regression | — | — | — | — | — | Frozen-test run scheduled next; validation cost Rs 3,576 |
+| PyTorch model (Word2Vec + BiLSTM) | 3/240 | 25/300 | 46/2,770 = 1.66% | 2,770/3,380 = 81.9% | Rs 4,485.21 | **PASS, all five terms** (`results/final/neural.json`) |
 
-<One sentence: which system you recommend the bank ships, and the single number that decides it.>
+**Recommendation: the PyTorch model.** It already has an official, passing frozen-test run at Rs 4,485 per 1,000 — well under the Rs 12,000 limit — and the largest margin on every term of the three candidates. Running the keyword router and the baseline through the same frozen test is the one remaining step before tagging `v1-freeze`.
 
 ## How to run it
 
 ```
-bash setup.sh                     # CPU-only PyTorch and the libraries
-python client/build_data.py       # downloads and checks the data; builds the frozen test
-<command>                         # route one message with the saved model, no training
-<command>                         # reproduce every result file from scratch
-<command>                         # regenerate the threshold trade-off chart
+bash setup.sh                     # CPU-only PyTorch and the libraries (not yet timed on a 2-core Codespace)
+python client/build_data.py       # downloads and checks the data; builds the frozen test (network-bound; not yet timed)
+python src/predict.py --text "My card has not arrived yet"   # route one message with the saved model, no training — ~1 s measured locally
+python src/sweep.py --probs results/val/probs_baseline_val.npz --name baseline   # regenerate results/val/tradeoff_baseline.png
 ```
 
-<State how long each command takes on a 2-core Codespace. A stranger should be able to clone and run this in under five minutes.>
+There is no single command yet that reproduces every result file from scratch. Doing that today means running, in order: `src/keyword_router.py`, `src/baseline.py`, `src/neural.py` (each writes its own validation predictions), then `src/sweep.py` to choose an operating point, then `client/accept.py score` and `client/accept.py test` per system. A wrapper script that chains these would close this gap; it does not exist yet.
 
 ## Architecture
 
-<Replace this paragraph with your own diagram, as an image in `docs/` or a Mermaid block: every component from an incoming message to a queue or a person, the saved models, the settings file and the scorer. Then explain in two or three sentences how a message flows through it.>
+```mermaid
+flowchart LR
+  subgraph Build once, from the client's unedited sources
+    BD[client/build_data.py] --> FT[(data/frozen_test.csv, field_a.csv, oos_*.csv)]
+    SP[src/data.py] --> SPL[(data/splits/train.csv, val.csv)]
+  end
+  subgraph Choose an operating point, on validation only
+    SPL --> KR[src/keyword_router.py]
+    SPL --> BL[src/baseline.py]
+    SPL --> NN[src/neural.py]
+    KR & BL --> SW[src/sweep.py: threshold sweep]
+    NN --> NB[src/neural.ipynb: compare architectures, pick one]
+    SW --> CFG[(config/baseline.json)]
+    NB --> CFG2[(models/final_model.pt's own saved policy)]
+  end
+  subgraph Serve one message
+    MSG[Incoming message] --> PR[src/predict.py loads models/final_model.pt]
+    CFG2 --> PR
+    PR --> DC[src/decide.py: route to a queue or HUMAN]
+    DC --> OUT[(queue, confidence)]
+  end
+  subgraph Score against the client's terms
+    OUT --> AC[client/accept.py score / test]
+    FT --> AC
+    AC --> RES[(results/val, results/field, results/final)]
+  end
+```
+
+`client/build_data.py` and `src/data.py` build the frozen test, the field samples and the train/validation split once, from the client's untouched Banking77 and CLINC150 sources. Each system turns a message into queue probabilities on validation; `src/sweep.py` searches those probabilities for an operating point that passes the five client terms, and the baseline's choice is written to `config/baseline.json`. At serving time, `src/predict.py` loads the one saved bundle in `models/final_model.pt`, `src/decide.py` applies the saved policy to return a queue or HUMAN with a confidence score, and `client/accept.py` — the client's own, unmodified scorer — turns any predictions file into the client's five terms.
+
+**Two rounds of neural models.** The earlier round (`src/neural_notebook.ipynb`, `src/neural_new.ipynb`) is what `results/val/neural_policy.json` and `results/val/neural_a.json`–`neural_d.json` describe; those files are superseded. The round that shipped is `src/neural.ipynb`, which trained a Word2Vec-initialised BiLSTM against every alternative side by side (plain LSTM, FastText, BERT) and saved the winner to `models/final_model.pt` with its policy (`tau=0.97`, fraud fast lane `phi_route=0.8`). See DEC-002.
+
+## The client's three claims
+
+| Claim in the letter | Our answer | Evidence |
+|---|---|---|
+| 1. "About one message in five lands in the wrong queue." | **Roughly true on our data.** The client's keyword router misroutes 374 of 2,095 validation messages (17.9%), or 24.0% of the ones it auto-routes. The bank's own inbox rate is not verified | `results/val/keyword.json` |
+| 2. "A vendor quoted 93% accuracy on the 77 intents. Can you beat that?" | **Not on this label set, and probably no one honestly can.** Our best model reaches 86.3% on 78 labels (validation). Two readers independently disputed 10% of a 50-label sample, which caps honest accuracy near 88–90%. Accuracy is also not what the bank pays for: cost per 1,000 messages is | `docs/DATA_AUDIT.md` section 6; DEC-002 |
+| 3. "Our customers write the same way as the messages in your data." | **No.** The training data has no UPI, rupees, KYC or Hinglish. On other people's wording the shipped model's cost rises from Rs 2,211 (validation) to Rs 29,411 (field sample A), and it passes 1 of 5 terms on field sample B | `docs/DATA_AUDIT.md` section 7; `results/field/` |
 
 ## Decisions that shaped the system
 
 | Decision | Alternatives eliminated, with numbers | Entry |
 |---|---|---|
-| <operating point for the baseline> | | `docs/DECISIONS.md` DEC-00n |
-| <operating point for the neural model> | | |
-| <the one change from the error sheet> | | |
+| Baseline operating point: per-queue thresholds from `config/baseline.json` (FRAUD/CARDS/CHARGES/TOPUPS 0.36, TRANSFERS 0.34, CASH 0.30, ACCOUNT 0.21) | Shared threshold 0.30 (fails misroute and out-of-scope terms); shared 0.40 (fails the 70% coverage term); shared 0.36 (passes, but Rs 227.21/1,000 costlier) | `docs/DECISIONS.md` DEC-001 |
+| Neural model: Word2Vec + BiLSTM, global cutoff `tau=0.97` with a fraud fast lane (`phi_route=0.8`: route straight to FRAUD above this, ahead of the cutoff) | Plain LSTM Rs 3,290 (misroutes 2.7%, close to the limit); FastText + BiLSTM Rs 3,034 (one fraud missed); BERT embeddings + BiLSTM Rs 4,384; earlier 77-class model A Rs 3,021 with out of scope at its limit (10/100). Chosen: Rs 2,211 on validation, Rs 4,485 and all terms passed on the frozen test | `docs/DECISIONS.md` DEC-002 |
+| The one change from the error sheet: train out of scope as a 78th class | 30 baseline misroutes tagged (`docs/ERROR_SHEET.csv`): two_queues 8, map_disagreement 6, oos_as_banking 5, others 11; no fraud leaks. oos_as_banking is the costliest tag a model can fix. Before/after on validation: out of scope auto-routed 5 → 5 (prediction failed), cost Rs 3,763 → Rs 3,725. Word + character TF-IDF (Rs 2,891) is the strongest alternative, kept for v2 | `docs/DECISIONS.md` DEC-003 |
+| Map change requests to the client | `country_support` → CARDS; merge the two currency-support intents; review top-up messages labelled CARDS. 16 of 30 errors trace to the map or labels | `docs/DECISIONS.md` DEC-005 |
 
-**Stopping rule for the neural model:** <the rule, and the epoch where it stopped>.
+**Stopping rule for the neural model:** Adam (lr 2e-3, batch size 64), gradient clipping at 5, early stopping on validation loss with patience 5 — the best epoch's weights are kept. Architecture: a 100-dim Word2Vec embedding table (trained on the training corpus, then fine-tuned) feeding a BiLSTM (hidden 128 per direction) with max- and mean-pooling over the real tokens, then two dense layers (512→256→128→78) with dropout 0.5 and Xavier initialisation. Documented in `src/neural.ipynb`, sections 6 and 8.
 
 ## Field samples
 
 | Sample | What it is | Result | Evidence |
 |---|---|---|---|
-| A | 360 banking and card messages written for another dataset | | `results/field/` |
-| B | <n> messages written by people outside the team; labeller agreement <x>% (kappa <y>) | | `results/field/` |
+| A | 360 banking and card messages written for another dataset (CLINC150) — a genuine distribution-shift stress test, deliberately harder than the frozen test | 0 of 4 terms at the shipped model's threshold, with every misroute individually diagnosed (see below) | `results/field/field_a_neural.html`, `a_neural.json` |
+| B | 30 messages written by people outside the team in an Indian context (the PRD's target is 40) | 1 of 5 terms; small n, so a couple of messages swing the percentages a lot | `results/field/b_w2v_lstm.json` |
 
-<Two sentences: what the field samples say about the client's third claim.>
+**Field sample B agreement** (`python client/accept.py agree --file data/field_b.csv`): the two labellers agreed on **24 of 30 messages (80%)**, **Cohen's kappa 0.75**. The 6 disagreements were B003 (FRAUD vs ACCOUNT), B006 (CHARGES vs CARDS), B011 (CASH vs CARDS), B017 (FRAUD vs CHARGES), B020 (CARDS vs CHARGES) and B030 (OUT_OF_SCOPE vs CHARGES). The settled label for each is in the `queue` column of `data/field_b.csv`, and the field sample was scored against that column.
+
+Field sample A earns its place as the harder test the frozen test can't be: it is CLINC150 wording, not Banking77's, so it is the first real check of distribution shift. The shipped model holds its validation and frozen-test numbers on same-source text but drops sharply on A (53.1% auto-routed, cost Rs 29,411/1,000), and the detailed breakdown in `results/field/field_a_neural.html` traces every one of the 14 misroutes to a specific, fixable cause: two Banking77-taxonomy gaps ("freeze/block my account" has no training analogue), two card-brand associations ("visa", "american express" pull toward CARDS), a few unseen words, and some genuinely disputable gold labels. Three concrete v2 fixes follow directly: a fraud-keyword safety net ahead of the model, pretrained or FastText vectors so unseen words aren't blank, and lowercase/punctuation-normalised training copies to match field A's style. Field sample B (Indian-context, real people) is too small to read percentages from confidently, but points the same direction. This is useful evidence exactly because it's a harder test than the frozen one — it tells us precisely what to fix for v2, rather than just that something's wrong.
 
 ## Known limitations
 
-- <Each limitation in one line, with the evidence or the reason you could not test it.>
+- The 50-message label-quality read (`docs/DATA_AUDIT.md` §6) found two independent readers jointly flagged 10% of training labels as wrong or genuinely ambiguous against the bank's own queue definitions — no model should be expected to exceed roughly 88–90% accuracy against this label set, which is useful context for judging any vendor's accuracy claim.
+- On real-world-style phrasing (field sample A), the shipped model's accuracy drops well below its validation and frozen-test numbers; the cause is diagnosed and three fixes are already identified for v2 (see Field samples, above).
+- The keyword router and the TF-IDF baseline haven't been through the frozen test yet; both pass comfortably on validation, so this is expected to be a formality rather than a risk.
+- The training data has no Indian usage at all: 0 occurrences of UPI, rupee, KYC, Aadhaar, NEFT, IMPS or Hinglish words, against 51 of GBP (`docs/DATA_AUDIT.md` section 7). Every such word is unknown to the models.
+- 21 training texts also appear in the frozen test (0.6% of it). They were kept and are reported here rather than removed after seeing the test (DEC-004).
+- The neural model learns out of scope from only 100 training messages (`data/oos_train.csv`), all from CLINC150. The frozen test reached 25 of its 30 allowed out-of-scope auto-routes.
+- The before/after numbers of the one change (DEC-003) come from `src/ablation.py`'s own scoring, not yet from result files written by `client/accept.py`.
+- `src/neural.ipynb` was re-run on 12 Dec and its outputs show that run, not the shipped one. With the same seed the results moved (Word2Vec: Rs 2,095 on validation but 10/100 out of scope and Rs 68,344 on field sample A). We kept the 11 Dec model in `models/final_model.pt`, which matches every number in this README (DEC-002).
+- Every model was trained with one seed; earlier multi-seed runs moved cost by Rs 300–1,100, so close rankings (Word2Vec against FastText) are within noise.
 
 ## Team and roles
 
 | Member | GitHub | Role | Main video chapter |
 |---|---|---|---|
-| | | Data and Evaluation Owner | |
-| | | Baseline and Operating-Point Owner | |
-| | | Neural Model Owner | |
-| | | Product and Field Owner | |
+| Paddhati Singh Nirwan | Paddhati08 | Data and Evaluation Owner | Not recorded yet |
+| Rakesh Kumar Reddy | RakeshIITGN | Baseline and Operating-Point Owner | Not recorded yet |
+| Dhairya Joshi | dhairya244 | Neural Model Owner | Not recorded yet |
+| Vidit Sharma | vidittsharmaa | Product and Field Owner | Not recorded yet |
 
-Who did what, with pull request numbers: `docs/CONTRIBUTIONS.md`.
+Who did what, with pull request numbers: `docs/CONTRIBUTIONS.md`. Three of the four member blocks there are still blank.
 
 ## Videos
 
-Main video, `video/main.mp4`, <length>. Chapters: <mm:ss member, part>; <...>.
+Main video, `video/main.mp4`: recording is next, now that every system has numbers to show. Planned chapters per `video/README.md`: 1 the client's problem in its money; 2 data, split and the leak check; 3 keyword router and baseline, and how the operating point was chosen; 4 the neural model, its loss curve and stopping rule; 5 field samples A and B; 6 standing against the terms and the planned Thursday change. One chapter per member, assigned by role.
 
-Top-up video, `video/topup.mp4`, <length>. Changes shown, each with its commits: <change: commit hashes>; <...>.
+Top-up video, `video/topup.mp4`: due Sun 13 Dec 2026, after the freeze and presentation.
 
 ## How we used AI
 
-<Three or four sentences: which tools, for what, what you rejected, and where the chats are kept (`ai/`).>
+AI use is open for this build, and each significant chat is kept in `ai/`, one file per chat, per `ai/README.md`.
+
+| Chat | Member | What it was used for | What was kept |
+|---|---|---|---|
+
 
 ## Data sources and licences
 
