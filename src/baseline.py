@@ -1,5 +1,7 @@
 
+import argparse
 import csv
+import json
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +23,57 @@ RESULTS = ROOT / "results" / "val"
 def read_csv(path):
     with open(path, "r", encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
+
+
+# --predict: route the frozen test and both field samples with the SAVED
+# model and config/baseline.json. No retraining and no scoring here; the
+# frozen test is scored only once, with client/accept.py test.
+parser = argparse.ArgumentParser()
+parser.add_argument("--predict", action="store_true")
+args = parser.parse_args()
+
+if args.predict:
+
+    import decide
+
+    vectorizer = joblib.load(MODELS / "tfidf.joblib")
+    model = joblib.load(MODELS / "logreg.joblib")
+    queue_matrix = joblib.load(MODELS / "queue_matrix.joblib")
+
+    config = json.loads((ROOT / "config" / "baseline.json").read_text())
+    tau = np.array([config["tau"][queue] for queue in QUEUES])
+
+    jobs = {
+        ROOT / "data" / "frozen_test.csv": ROOT / "results" / "final" / "baseline.csv",
+        ROOT / "data" / "field_a.csv": ROOT / "results" / "field" / "a_baseline.csv",
+        ROOT / "data" / "field_b.csv": ROOT / "results" / "field" / "b_baseline.csv",
+    }
+
+    for source, output in jobs.items():
+
+        rows = read_csv(source)
+
+        # same steps as route.py: 77 intents -> 7 queues -> decide
+        queue_probs = model.predict_proba(
+            vectorizer.transform([row["text"] for row in rows])
+        ) @ queue_matrix
+
+        decisions = decide.decide(
+            queue_probs, tau, config["phi_route"], config["phi_human"]
+        )
+
+        output.parent.mkdir(parents=True, exist_ok=True)
+
+        with open(output, "w", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerow(["id", "queue", "confidence"])
+            for row, d, q in zip(rows, decisions, queue_probs):
+                queue = "HUMAN" if d == -1 else QUEUES[d]
+                writer.writerow([row["id"], queue, f"{q.max():.4f}"])
+
+        print(f"{source.name}: {len(rows)} predictions saved to {output}")
+
+    raise SystemExit
 
 
 # 2. Read intent-to-queue mapping

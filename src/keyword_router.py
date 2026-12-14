@@ -1,4 +1,5 @@
 
+import argparse
 import csv
 import re
 from pathlib import Path
@@ -35,8 +36,13 @@ def route(text, rules):
     return "HUMAN", 0.0
 
 
-# 4. Read validation dataset
-gold_path = ROOT / "data" / "splits" / "val.csv"
+# 4. Read the messages (validation by default; --data for the frozen test or a field sample)
+parser = argparse.ArgumentParser()
+parser.add_argument("--data", default=str(ROOT / "data" / "splits" / "val.csv"))
+parser.add_argument("--out", default=str(ROOT / "results" / "val" / "keyword.csv"))
+args = parser.parse_args()
+
+gold_path = Path(args.data)
 
 with open(gold_path, encoding="utf-8") as file:
     messages = list(csv.DictReader(file))
@@ -61,7 +67,7 @@ for row in messages:
 
 
 # 7. Save predictions
-output_path = ROOT / "results" / "val" / "keyword.csv"
+output_path = Path(args.out)
 
 output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -76,4 +82,4 @@ with open(output_path, "w", newline="", encoding="utf-8") as file:
     writer.writerows(results)
 
 
-print("Predictions saved successfully!")
+print(f"Predictions saved to {output_path}")
