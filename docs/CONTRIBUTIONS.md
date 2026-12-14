@@ -31,7 +31,7 @@ Copy one block per member. Each member fills and commits their own block.
 |---|---|
 | Role | Neural Model Owner |
 | Files I own | `src/neural.py` (tokeniser, vocabulary, 100-message overfit check), `src/neural.ipynb` (every neural model, loss curves, stopping rule, final model), `models/final_model.pt`, `models/word2vec.joblib`, `results/neural_loss.csv` and `results/neural_loss.png` (loss log and curve of the shipped model), `results/compare/`, `results/val/neural.json`, `results/val/dec003_before.*` and `dec003_after.*`; the cause tags in `docs/ERROR_SHEET.csv`; `docs/DATA_AUDIT.md` sections 1 to 8 (section 6 with Paddhati) |
-| Pull requests I authored | #1 (my contributions block), #3 (remove the template line), #5 (remove the misplaced Paddhati/ folder), #10 (data audit section 6 and `audit_read_50.csv`), #11 (tokeniser, overfit check and first neural models), #13 (shipped neural model, decisions DEC-002 to DEC-005, error sheet tags, data audit), #16 (loss log, DEC-003 before and after scorer files, 11 Dec frozen-test log) |
+| Pull requests I authored | #1 (my contributions block), #3 (remove the template line), #5 (remove the misplaced Paddhati/ folder), #10 (data audit section 6 and `audit_read_50.csv`), #11 (tokeniser, overfit check and first neural models), #13 (shipped neural model, decisions DEC-002 to DEC-005, error sheet tags, data audit), #16 (loss log, DEC-003 before and after scorer files, 11 Dec frozen-test log), the v1-freeze PR (one official frozen-test run each for the keyword router, the baseline and the neural model, the README verdict table and the cost chart) |
 | Pull requests I reviewed | #8 (keyword router), #9 (TF-IDF baseline and threshold sweep) and #14 (predict.py, field sample B and cost chart), all merged by me |
 | Decisions I own | DEC-002 (neural model choice, stopping rule and operating point), DEC-003 (the one change from the error sheet), DEC-005 (change requests on the queue map) |
 | The one number I will defend, and its file | Rs 2,210.98 per 1,000 on validation for Word2Vec + BiLSTM at `tau=0.97`, `phi_route=0.8`, all five terms passed (`results/val/neural.json`); frozen test Rs 4,485.21, all five terms passed (`results/final/neural.json`) |
@@ -55,7 +55,7 @@ Copy one block per member. Each member fills and commits their own block.
 |---|---|
 | Role | Baseline and Operating-Point Owner |
 | Files I own | `src/keyword_router.py`, `src/baseline.py`, `src/sweep.py`, `src/route.py`, `src/decide.py`, `src/errors.py`, `src/ablation.py`, `config/baseline.json`, `models/tfidf.joblib`, `models/logreg.joblib`, `models/queue_matrix.joblib`, `results/val/keyword.*`, `results/val/baseline*`, `results/val/tradeoff_baseline.png`, `results/field/a_keyword.*`, `a_baseline.*`, `b_keyword.csv`, `b_baseline.csv` |
-| Pull requests I authored | #8 (keyword router), #9 (TF-IDF baseline and threshold sweep), #17 (keyword router and baseline predict on any file, field predictions, `ablation.py`), #__ (`ablation.py` saves the DEC-003 before and after predictions) |
+| Pull requests I authored | #8 (keyword router), #9 (TF-IDF baseline and threshold sweep), #17 (keyword router and baseline predict on any file, field predictions, `ablation.py`), #18 (`ablation.py` saves the DEC-003 before and after predictions) |
 | Pull requests I reviewed | #10 (data audit section 6), #11 (first neural models), #12 (PRD), #13 (shipped neural model and decisions) and #16 (loss log and DEC-003 files), all merged by me; #__ (second review of the 30 error sheet tags) |
 | Decisions I own | DEC-001 (queue-specific thresholds for the TF-IDF baseline, and its fraud rule) |
 | The one number I will defend, and its file | Rs 3,576.13 per 1,000 for the TF-IDF baseline on validation, all five terms passed (`results/val/baseline.json`) |
@@ -66,8 +66,8 @@ Copy one block per member. Each member fills and commits their own block.
 | Field | Entry |
 |---|---|
 | Role | Data and Evaluation Owner |
-| Files I own | `src/data.py` (the train/validation split and the leak check), `data/splits/train.csv` and `data/splits/val.csv`, `data/audit_sample_50.csv` and `data/audit_read_50.csv`, the built data files (`data/frozen_test.csv`, `data/field_a.csv`, `data/oos_train.csv`, `data/oos_val.csv`), and the final frozen-test runs (`results/final/`, `results/test_runs.log`) |
-| Pull requests I authored | #7 (audit read data for the data audit), #15 (built frozen test, field sample A and out-of-scope files), #__ (v1-freeze: frozen-test runs for all three systems) |
+| Files I own | `src/data.py` (the train/validation split and the leak check), `data/splits/train.csv` and `data/splits/val.csv`, `data/audit_sample_50.csv` and `data/audit_read_50.csv`, the built data files (`data/frozen_test.csv`, `data/field_a.csv`, `data/oos_train.csv`, `data/oos_val.csv`) |
+| Pull requests I authored | #7 (audit read data for the data audit), #15 (built frozen test, field sample A and out-of-scope files) |
 | Pull requests I reviewed | #1 (Dhairya's contributions block), #3 (template line removed) and #5 (misplaced `Paddhati/` folder removed), all merged by me |
 | Decisions I own | DEC-004: keep the 23 repeated texts in train and the 21 training texts that also appear in the frozen test, and report them instead of quietly dropping them. That is what counts as a fair test |
 | The one number I will defend, and its file | 0 leaks: no validation, field A or field B text appears in train; train 8,002 rows, validation 2,095 rows including 100 out-of-scope (`python client/accept.py leaks --train data/splits/train.csv --val data/splits/val.csv`) |

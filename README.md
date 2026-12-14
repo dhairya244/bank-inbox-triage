@@ -1,20 +1,20 @@
 # QueueRoute: support inbox triage for an Indian digital bank
 
-QueueRoute decides, for every incoming support message, one of seven queues or a handoff to a person (HUMAN), so the bank's operations team can stop paying Rs 12 a message for full manual triage. Against the client's own keyword router (Rs 62,705 per 1,000 messages on validation, mostly from fraud sent to the wrong queue), both of our systems are a large improvement: TF-IDF plus logistic regression brings that down to Rs 3,576, and the PyTorch model (Word2Vec + BiLSTM) does better still at Rs 2,211 on validation and Rs 4,485 on the official frozen test — a saving of 63–82% versus manual triage, with every client term passed. The keyword router and the baseline still need their own frozen-test run before a final ship call, which is the next step (see the verdict table below).
+QueueRoute decides, for every incoming support message, one of seven queues or a handoff to a person (HUMAN), so the bank's operations team can stop paying Rs 12 a message for full manual triage. Against the client's own keyword router (Rs 62,705 per 1,000 messages on validation, mostly from fraud sent to the wrong queue), both of our systems are a large improvement and both pass every client term on the official frozen test: TF-IDF plus logistic regression at Rs 3,576 on validation and Rs 3,802 on the frozen test, and the PyTorch model (Word2Vec + BiLSTM), our pick, at Rs 2,211 on validation and Rs 4,485 on the frozen test. The client's keyword router fails the frozen test at Rs 59,593 (see the verdict table below).
 
 Build 3, Cohort 2, IIT Gandhinagar PG Diploma in AI-ML and Agentic AI Engineering. The client and every business figure are invented for teaching. Freshworks and Freshdesk are named to make the scenario concrete; Freshworks did not supply this project or its data.
 
 ## Verdict on the frozen test
 
-The `v1-freeze` tag is the last step before presenting. One frozen-test run is already on record (`client/accept.py test`, logged in `results/test_runs.log`): the PyTorch model, and it passes every term with room to spare. The keyword router and the baseline still need their own run — quick to do, since both already pass comfortably on validation (see Decisions, below).
+Each system had one official frozen-test run with `client/accept.py test`, all three at commit `b05d78e` on a clean tree, logged in `results/test_runs.log`; the results are in `results/final/`, and the tag `v1-freeze` is on the commit that adds them (only `results/` and this README changed after the runs). **The freeze is late:** the gate closed Thu 10 Dec and these runs were made on Mon 14 Dec, because until #17 the keyword router and the baseline could only predict on validation. The log also keeps an earlier neural run from 11 Dec, made in a working copy without git history (commit `no-git`); it gave the same numbers as the official run.
 
 | System | Fraud missed (of 240), limit 4 | Out-of-scope auto-routed (of 300), limit 30 | Misroutes among auto-routed, limit 3% | Auto-routed, at least 70% | Cost per 1,000, below Rs 12,000 | Verdict |
 |---|---|---|---|---|---|---|
-| Keyword router (the client's) | — | — | — | — | — | Frozen-test run scheduled next; validation cost Rs 62,705 |
-| TF-IDF plus logistic regression | — | — | — | — | — | Frozen-test run scheduled next; validation cost Rs 3,576 |
-| PyTorch model (Word2Vec + BiLSTM) | 3/240 | 25/300 | 46/2,770 = 1.66% | 2,770/3,380 = 81.9% | Rs 4,485.21 | **PASS, all five terms** (`results/final/neural.json`) |
+| Keyword router (the client's) | 84/240 FAIL | 9/300 | 547/2,418 = 22.6% FAIL | 2,418/3,380 = 71.5% | Rs 59,593 FAIL | **FAIL, 3 of 5 terms** (`results/final/keyword.json`) |
+| TF-IDF plus logistic regression | 0/240 | 25/300 | 63/2,519 = 2.5% | 2,519/3,380 = 74.5% | Rs 3,802.37 | **PASS, all five terms** (`results/final/baseline.json`) |
+| PyTorch model (Word2Vec + BiLSTM) | 3/240 | 25/300 | 46/2,770 = 1.7% | 2,770/3,380 = 82.0% | Rs 4,485.21 | **PASS, all five terms** (`results/final/neural.json`) |
 
-**Recommendation: the PyTorch model.** It already has an official, passing frozen-test run at Rs 4,485 per 1,000 — well under the Rs 12,000 limit — and the largest margin on every term of the three candidates. Running the keyword router and the baseline through the same frozen test is the one remaining step before tagging `v1-freeze`.
+**Recommendation: the PyTorch model**, chosen on validation (DEC-002) before the frozen test was run. On the frozen test it auto-routes 7.5 points more messages with fewer misroutes (1.7% against 2.5%), but it costs Rs 683 per 1,000 more than the baseline: its 3 missed fraud messages alone add Rs 1,775 per 1,000 (3 × Rs 2,000 over 3,380 messages), while the baseline missed none. We do not switch models on this result, because choosing by the frozen test would turn it into tuning data. It is the first thing to fix for `v2-improved`: a stricter fraud rule for the neural model, chosen on validation. Both systems fail field samples A and B (see Field samples).
 
 ## How to run it
 
@@ -96,7 +96,8 @@ Field sample A earns its place as the harder test the frozen test can't be: it i
 - Field sample B contains 30 messages against the four-person target of 40. Six messages are labelled FRAUD, so report the error counts alongside any rates.
 - The 50-message label-quality read (`docs/DATA_AUDIT.md` §6) found two independent readers jointly flagged 10% of training labels as wrong or genuinely ambiguous against the bank's own queue definitions — no model should be expected to exceed roughly 88–90% accuracy against this label set, which is useful context for judging any vendor's accuracy claim.
 - On real-world-style phrasing (field sample A), the shipped model's accuracy drops well below its validation and frozen-test numbers; the cause is diagnosed and three fixes are already identified for v2 (see Field samples, above).
-- The keyword router and the TF-IDF baseline haven't been through the frozen test yet; both pass comfortably on validation, so this is expected to be a formality rather than a risk.
+- On the frozen test the baseline is cheaper than the shipped neural model (Rs 3,802 against Rs 4,485), because the neural model missed 3 of 240 fraud messages and the baseline none. The ship choice was made on validation and is not changed by this result.
+- The `v1-freeze` tag came four days after the freeze gate (Mon 14 Dec instead of Thu 10 Dec), and the top-up video was not recorded by Sun 13 Dec.
 - The training data has no Indian usage at all: 0 occurrences of UPI, rupee, KYC, Aadhaar, NEFT, IMPS or Hinglish words, against 51 of GBP (`docs/DATA_AUDIT.md` section 7). Every such word is unknown to the models.
 - 21 training texts also appear in the frozen test (0.6% of it). They were kept and are reported here rather than removed after seeing the test (DEC-004).
 - The neural model learns out of scope from only 100 training messages (`data/oos_train.csv`), all from CLINC150. The frozen test reached 25 of its 30 allowed out-of-scope auto-routes.

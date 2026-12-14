@@ -1,2 +1,5 @@
 time_ist	commit	tree	name	pred_sha256	auto	misroutes	fraud_missed	oos_auto	cost_per_1000	all_terms
 2026-12-11 02:51	no-git	clean	neural	124a4d23597d	2770	46	3	25	4485	PASS
+2026-12-14 16:38	b05d78e	clean	keyword	8adcd073c459	2418	547	84	9	59593	FAIL
+2026-12-14 16:38	b05d78e	clean	baseline	2cef0a3e2d32	2519	63	0	25	3802	PASS
+2026-12-14 16:38	b05d78e	clean	neural	90f96603161f	2770	46	3	25	4485	PASS
