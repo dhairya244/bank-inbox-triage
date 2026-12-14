@@ -262,6 +262,7 @@ def find_own_best(probabilities):
                         or result["cost"] < best_result["cost"]
                     ):
                         best_result = result
+                        best_result["settings"] = (threshold, phi_route, phi_human)
 
     return best_result
 
@@ -304,6 +305,31 @@ def show_results(name, probabilities, feature_count):
         print("No threshold satisfies all acceptance conditions")
 
 
+def save_predictions(probabilities, out_name):
+
+    # write the own-best decisions as a file client/accept.py can score
+    threshold, phi_route, phi_human = find_own_best(probabilities)["settings"]
+
+    decisions = decide.decide(
+        probabilities,
+        np.full(len(QUEUES), threshold),
+        phi_route,
+        phi_human
+    )
+
+    out = ROOT / "results" / "val" / out_name
+
+    with open(out, "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow(["id", "queue", "confidence"])
+        for row, d, p in zip(val, decisions, probabilities):
+            queue = "HUMAN" if d == -1 else QUEUES[d]
+            writer.writerow([row["id"], queue, f"{p.max():.4f}"])
+
+    print(f"saved {out_name} (threshold {threshold:.2f}, "
+          f"phi_route {phi_route}, phi_human {phi_human})")
+
+
 # ==================================================
 # 10. REFERENCE MODEL
 # ==================================================
@@ -324,6 +350,9 @@ show_results(
 )
 
 reference_fraud_misses = evaluate_fixed(q)["fraud_missed"]
+
+# DEC-003 "before" file
+save_predictions(q, "dec003_before.csv")
 
 
 # ==================================================
@@ -474,6 +503,9 @@ show_results(
     q,
     features
 )
+
+# DEC-003 "after" file
+save_predictions(q, "dec003_after.csv")
 
 
 # ==================================================
