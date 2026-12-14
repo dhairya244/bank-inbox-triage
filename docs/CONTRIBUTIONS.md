@@ -42,11 +42,11 @@ Copy one block per member. Each member fills and commits their own block.
 | Field | Entry |
 |---|---|
 | Role | Product and Field Owner |
-| Files I own | [Product requirements](PRD.md), `src/predict.py`, field sample B scoring, and the cost chart |
-| Pull requests I authored | PRD and contribution entry on `vidit/prd`; PR number pending |
-| Pull requests I reviewed | Pending confirmation |
+| Files I own | [Product requirements](PRD.md), `src/predict.py`, `src/check_field_b.ipynb`, `src/cost_chart.py`, `data/field_b.csv` and `results/field/b_*.json` |
+| Pull requests I authored | #12 (PRD and contribution entry) |
+| Pull requests I reviewed | #7 (merged) |
 | Decisions I own | Define the acceptance targets and human handoff guardrails, and recommend whether to ship based on routing safety and cost. Final recommendation depends on field and frozen-test evidence. |
-| The one number I will defend, and its file | Rs 3,576.13 per 1,000 messages for the TF-IDF baseline on validation, from [the client scorer report](../results/val/baseline.json) |
+| The one number I will defend, and its file | Word2Vec + BiLSTM sent 2 of 6 fraud messages to a non-fraud queue on [Field B](../results/field/b_w2v_lstm.json), triggering the PRD's release hold. |
 | My chapter in the main video (start time) | Product framing, field evidence, and the ship decision; start time pending |
 
 ### <Name> (<GitHub handle>)

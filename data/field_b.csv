@@ -1,0 +1,31 @@
+id,text,label_1,label_2,queue
+B001,My ATM card has been blocked after entering the wrong PIN three times.,CARDS,CARDS,CARDS
+B002,"I paid through UPI, but the amount was deducted and the receiver did not get it.",TRANSFERS,TRANSFERS,TRANSFERS
+B003,Someone logged into my account without my permission.,FRAUD,ACCOUNT,FRAUD
+B004,I forgot my mobile banking password and cannot sign in.,ACCOUNT,ACCOUNT,ACCOUNT
+B005,I need to update the mobile number registered with my bank account.,ACCOUNT,ACCOUNT,ACCOUNT
+B006,My debit card was charged twice for the same purchase.,CHARGES,CARDS,CHARGES
+B007,I received an OTP for a transaction that I did not make.,FRAUD,FRAUD,FRAUD
+B008,The banking app keeps crashing whenever I try to open it.,OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE
+B009,Please tell me how to change the address linked to my savings account.,ACCOUNT,ACCOUNT,ACCOUNT
+B010,My new debit card has not arrived yet. Can you check its delivery status?,CARDS,CARDS,CARDS
+B011,"The ATM did not dispense cash, but my account balance was reduced.",CASH,CARDS,CASH
+B012,I think a caller pretending to be from the bank stole my account details.,FRAUD,FRAUD,FRAUD
+B013,I am unable to register for internet banking.,ACCOUNT,ACCOUNT,ACCOUNT
+B014,How can I close my savings account?,ACCOUNT,ACCOUNT,ACCOUNT
+B015,My card is showing as expired even though the expiry date is next year.,CARDS,CARDS,CARDS
+B016,A transfer to another bank is still pending after several hours.,TRANSFERS,TRANSFERS,TRANSFERS
+B017,There is a payment in my statement that I do not recognise.,FRAUD,CHARGES,FRAUD
+B018,I cannot reset my password because the verification code is not arriving.,ACCOUNT,ACCOUNT,ACCOUNT
+B019,Please correct the spelling of my name in the bank records.,ACCOUNT,ACCOUNT,ACCOUNT
+B020,My contactless card payment is being declined at shops.,CARDS,CHARGES,CARDS
+B021,I sent money to the wrong UPI ID. Can the transfer be reversed?,TRANSFERS,TRANSFERS,TRANSFERS
+B022,I shared my OTP with someone and now I see an unknown transaction.,FRAUD,FRAUD,FRAUD
+B023,The mobile banking app says my device is not registered.,ACCOUNT,ACCOUNT,ACCOUNT
+B024,I want to add a nominee to my bank account.,ACCOUNT,ACCOUNT,ACCOUNT
+B025,My card was retained by the ATM and was not returned.,CARDS,CARDS,CASH
+B026,"My bill payment failed, but the money has been debited from my account.",TRANSFERS,TRANSFERS,TRANSFERS
+B027,I received a suspicious link asking me to verify my banking credentials.,FRAUD,FRAUD,FRAUD
+B028,What is the weather forecast for tomorrow?,OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE
+B029,Can you recommend a good movie to watch this weekend?,OUT_OF_SCOPE,OUT_OF_SCOPE,OUT_OF_SCOPE
+B030,I cannot see my recent transactions in the mobile banking application.,OUT_OF_SCOPE,CHARGES,OUT_OF_SCOPE
