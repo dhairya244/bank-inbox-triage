@@ -11,6 +11,7 @@ Entries record the validation evidence, alternatives, and conditions that would 
 | DEC-003 | 2026-12-12 | The one change from the error sheet: out of scope as a 78th training class | Dhairya | Pending teammate review |
 | DEC-004 | 2026-12-12 | Keep training repeats and the 21 frozen-test overlaps; report them | Paddhati (drafted by Dhairya) | Pending teammate review |
 | DEC-005 | 2026-12-12 | Raise three change requests on the intent-to-queue map | Dhairya | Pending teammate review |
+| DEC-006 | 2026-12-18 | Neural v2: 5-seed BiLSTM ensemble blended 80/20 with word+char TF-IDF | Dhairya | Pending teammate review |
 
 ## DEC-001 - Use queue-specific thresholds for the TF-IDF baseline
 
@@ -97,3 +98,7 @@ Entries record the validation evidence, alternatives, and conditions that would 
   | Move `country_support` from ACCOUNT to CARDS | Error sheet V01976, V01996, V01981: "Can I use my card in Austria?", "can usa residents get a card?" are card-eligibility questions | Fewer ACCOUNT ↔ CARDS misroutes |
   | Put `fiat_currency_support` (CHARGES) and `supported_cards_and_currencies` (CARDS) in one queue | Error sheet V00184, V00179, V00592: the two intents describe the same question and the model swaps them in both directions | Removes a misroute pattern a model cannot learn |
   | Review top-up messages labelled `supported_cards_and_currencies` or `apple_pay_or_google_pay` (CARDS) | Error sheet V00591, V00595; data audit section 6: both readers independently flagged S10, S26, S47 | Fewer label-noise errors between TOPUPS and CARDS |
+
+## DEC-006 - Neural v2: 5-seed ensemble blended with word + character TF-IDF
+
+Five seeds of the v1 model averaged, mixed 80/20 with word+char TF-IDF, picked on validation out of 7 options (`results/val/neural_v2_candidates.csv`, `src/neural_v2.py`). Validation Rs 2,211 → Rs 2,062, misroutes 21 → 9; field A Rs 29,411 → Rs 6,589 and field B Rs 143,200 → Rs 6,800, with 0 fraud missed on both (`results/*/neural_v2.json`, `a_neural_v2.json`, `b_neural_v2.json`).

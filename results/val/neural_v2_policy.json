@@ -1,0 +1,10 @@
+{
+  "model": "5-seed ensemble 80% + tfidf 20%",
+  "neural_weight": 0.8,
+  "policy": {
+    "tau": 0.875,
+    "phi_human": null,
+    "phi_route": 0.8
+  },
+  "chosen_on": "data/splits/val.csv"
+}

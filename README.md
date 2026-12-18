@@ -91,6 +91,8 @@ flowchart LR
 
 Field sample A earns its place as the harder test the frozen test can't be: it is CLINC150 wording, not Banking77's, so it is the first real check of distribution shift. The shipped model holds its validation and frozen-test numbers on same-source text but drops sharply on A (53.1% auto-routed, cost Rs 29,411/1,000), and the detailed breakdown in `results/field/field_a_neural.html` traces every one of the 14 misroutes to a specific, fixable cause: two Banking77-taxonomy gaps ("freeze/block my account" has no training analogue), two card-brand associations ("visa", "american express" pull toward CARDS), a few unseen words, and some genuinely disputable gold labels. Three concrete v2 fixes follow directly: a fraud-keyword safety net ahead of the model, pretrained or FastText vectors so unseen words aren't blank, and lowercase/punctuation-normalised training copies to match field A's style. Field sample B (Indian-context, real people) is too small to read percentages from confidently, but points the same direction. This is useful evidence exactly because it's a harder test than the frozen one — it tells us precisely what to fix for v2, rather than just that something's wrong.
 
+**Neural v2 (DEC-006):** five seeds of the same BiLSTM plus a word+character TF-IDF model cut validation cost to Rs 2,062 and field A cost from Rs 29,411 to Rs 6,589, with no fraud missed on either field sample; `python src/neural_v2.py` rebuilds it.
+
 ## Known limitations
 
 - Field sample B contains 30 messages against the four-person target of 40. Six messages are labelled FRAUD, so report the error counts alongside any rates.
@@ -120,7 +122,9 @@ Who did what, with pull request numbers: `docs/CONTRIBUTIONS.md`. Three of the f
 
 Main video, `video/main.mp4`: recording is next, now that every system has numbers to show. Planned chapters per `video/README.md`: 1 the client's problem in its money; 2 data, split and the leak check; 3 keyword router and baseline, and how the operating point was chosen; 4 the neural model, its loss curve and stopping rule; 5 field samples A and B; 6 standing against the terms and the planned Thursday change. One chapter per member, assigned by role.
 
-Top-up video, `video/topup.mp4`: due Sun 13 Dec 2026, after the freeze and presentation.
+Top-up video, `video/topup.mp4`: not recorded yet (due Sun 13 Dec, missed). It covers these changes:
+- Freeze runs for all three systems, keyword Rs 59,593 FAIL, baseline Rs 3,802 PASS, neural Rs 4,485 PASS: commit b02a930 (code made runnable in 9cb7d0f).
+- Neural v2 ensemble (DEC-006), validation Rs 2,211 → Rs 2,062, field A Rs 29,411 → Rs 6,589: commit 354467d.
 
 ## How we used AI
 
