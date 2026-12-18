@@ -42,10 +42,10 @@ flowchart LR
     KR & BL --> SW[src/sweep.py: threshold sweep]
     NN --> NB[src/neural.ipynb: compare architectures, pick one]
     SW --> CFG[(config/baseline.json)]
-    NB --> CFG2[(models/final_model.pt's own saved policy)]
+    NB --> CFG2[(saved neural model and policy)]
   end
   subgraph Serve one message
-    MSG[Incoming message] --> PR[src/predict.py loads models/final_model.pt]
+    MSG[Incoming message] --> PR[src/predict.py prefers final_model_v2.pt, falls back to final_model.pt]
     CFG2 --> PR
     PR --> DC[src/decide.py: route to a queue or HUMAN]
     DC --> OUT[(queue, confidence)]
@@ -57,7 +57,7 @@ flowchart LR
   end
 ```
 
-`client/build_data.py` and `src/data.py` build the frozen test, the field samples and the train/validation split once, from the client's untouched Banking77 and CLINC150 sources. Each system turns a message into queue probabilities on validation; `src/sweep.py` searches those probabilities for an operating point that passes the five client terms, and the baseline's choice is written to `config/baseline.json`. At serving time, `src/predict.py` loads the one saved bundle in `models/final_model.pt`, `src/decide.py` applies the saved policy to return a queue or HUMAN with a confidence score, and `client/accept.py` — the client's own, unmodified scorer — turns any predictions file into the client's five terms.
+`client/build_data.py` and `src/data.py` build the frozen test, the field samples and the train/validation split once, from the client's untouched Banking77 and CLINC150 sources. Each system turns a message into queue probabilities on validation; `src/sweep.py` searches those probabilities for an operating point that passes the five client terms, and the baseline's choice is written to `config/baseline.json`. At serving time, `src/predict.py` prefers the v2 bundle in `models/final_model_v2.pt` and falls back to `models/final_model.pt`; it applies the saved policy to return a queue or HUMAN with a confidence score, and `client/accept.py` — the client's own, unmodified scorer — turns any predictions file into the client's five terms.
 
 **Two rounds of neural models.** The earlier round (`src/neural_notebook.ipynb`, `src/neural_new.ipynb`) is what `results/val/neural_policy.json` and `results/val/neural_a.json`–`neural_d.json` describe; those files are superseded. The round that shipped is `src/neural.ipynb`, which trained a Word2Vec-initialised BiLSTM against every alternative side by side (plain LSTM, FastText, BERT) and saved the winner to `models/final_model.pt` with its policy (`tau=0.97`, fraud fast lane `phi_route=0.8`). See DEC-002.
 

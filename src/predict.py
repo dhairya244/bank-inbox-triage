@@ -1,8 +1,9 @@
-"""Route messages with the saved final model (models/final_model.pt), no retraining.
+"""Route messages with the saved model, preferring v2 when it is available.
 
   python src/predict.py --text "My ATM Card is not working"
   python src/predict.py --data data/frozen_test.csv --out results/final/neural.csv
 
+Falls back to models/final_model.pt when models/final_model_v2.pt is absent.
 Input CSV needs the columns id,text. Output columns: id,queue,confidence.
 """
 import argparse, json, re
@@ -70,6 +71,53 @@ def load(path):
             return b['clf'].predict_proba(b['vec'].transform([prep(t) for t in texts])) @ b['Q']
         return b, queue_probs
 
+    if b['kind'] == 'ensemble':
+        from scipy.sparse import hstack
+
+        weight = b['neural_weight']
+        members = []
+        if weight > 0:
+            for member in b['members']:
+                init = member['init']
+                net = EmbLSTM(init['vocab_size'], init['emb_dim'])
+                net.load_state_dict(member['state_dict'])
+                net.eval()
+                members.append(net)
+
+        def encode(texts):
+            return [[b['word2id'].get(word, UNK) for word in tokenize(text)] or [UNK]
+                    for text in texts]
+
+        @torch.no_grad()
+        def queue_probs(texts, bs=512):
+            class_probs = None
+            if members:
+                seqs = [torch.tensor(ids) for ids in encode(texts)]
+                member_probs = []
+                for net in members:
+                    logits = torch.cat([
+                        net(
+                            pad_sequence(seqs[i:i + bs], batch_first=True, padding_value=PAD),
+                            torch.tensor([len(s) for s in seqs[i:i + bs]])
+                        )
+                        for i in range(0, len(seqs), bs)
+                    ])
+                    member_probs.append(F.softmax(logits, 1).numpy())
+                class_probs = np.mean(member_probs, axis=0)
+
+            if weight < 1:
+                features = hstack([
+                    b['word_vec'].transform(texts),
+                    b['char_vec'].transform(texts)
+                ]).tocsr()
+                tfidf_probs = b['lr'].predict_proba(features)
+                class_probs = (tfidf_probs if class_probs is None else
+                               weight * class_probs + (1 - weight) * tfidf_probs)
+
+            return class_probs @ b['Q']
+
+        return b, queue_probs
+
     V, D = b['init']['vocab_size'], b['init']['emb_dim']
     net = Baseline2(V, D) if b['kind'] == 'Baseline2' else EmbLSTM(V, D)
     net.load_state_dict(b['state_dict'])
@@ -115,7 +163,10 @@ def predict(texts, bundle, queue_probs):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--model', default=str(ROOT / 'models' / 'final_model.pt'))
+    default_model = ROOT / 'models' / 'final_model_v2.pt'
+    if not default_model.exists():
+        default_model = ROOT / 'models' / 'final_model.pt'
+    ap.add_argument('--model', default=str(default_model))
     ap.add_argument('--data', help='CSV with id,text')
     ap.add_argument('--out', help='where to write id,queue,confidence')
     ap.add_argument('--text', help='one message; prints the JSON')
