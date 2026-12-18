@@ -122,7 +122,9 @@ Who did what, with pull request numbers: `docs/CONTRIBUTIONS.md`. Three of the f
 
 Main video, `video/main.mp4`: recording is next, now that every system has numbers to show. Planned chapters per `video/README.md`: 1 the client's problem in its money; 2 data, split and the leak check; 3 keyword router and baseline, and how the operating point was chosen; 4 the neural model, its loss curve and stopping rule; 5 field samples A and B; 6 standing against the terms and the planned Thursday change. One chapter per member, assigned by role.
 
-Top-up video, `video/topup.mp4`: due Sun 13 Dec 2026, after the freeze and presentation.
+Top-up video, `video/topup.mp4`: not recorded yet (due Sun 13 Dec, missed). It covers these changes:
+- Freeze runs for all three systems, keyword Rs 59,593 FAIL, baseline Rs 3,802 PASS, neural Rs 4,485 PASS: commit b02a930 (code made runnable in 9cb7d0f).
+- Neural v2 ensemble (DEC-006), validation Rs 2,211 → Rs 2,062, field A Rs 29,411 → Rs 6,589: commit 354467d.
 
 ## How we used AI
 
