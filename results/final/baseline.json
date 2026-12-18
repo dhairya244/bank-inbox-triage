@@ -1,0 +1,23 @@
+{
+  "name": "baseline",
+  "commit": "b05d78e",
+  "tree": "clean",
+  "time_ist": "2026-12-14 16:38",
+  "n": 3380,
+  "auto": 2519,
+  "mis": 63,
+  "fraud": 240,
+  "fraud_missed": 0,
+  "oos": 300,
+  "oos_auto": 25,
+  "humans": 861,
+  "cost": 3802.37,
+  "terms": {
+    "Fraud messages auto-routed to a wrong queue": true,
+    "Out-of-scope messages auto-routed": true,
+    "Misroutes among auto-routed messages": true,
+    "Messages auto-routed": true,
+    "Cost per 1,000 messages": true
+  },
+  "all_terms_pass": true
+}
